@@ -44,6 +44,8 @@ namespace Pinetime {
         static constexpr const char* calendar = "\xEF\x81\xB3";
         static constexpr const char* bird = "\xEF\x92\xBA";
         static constexpr const char* zzz = "\xEF\x88\xB6";
+        static constexpr const char* calculator = "\xEF\x87\xAC";
+        static constexpr const char* backspace = "\xEF\x95\x9A";
 
         // fontawesome_weathericons.c
         // static constexpr const char* sun = "\xEF\x86\x85";
