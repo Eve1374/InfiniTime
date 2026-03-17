@@ -38,11 +38,14 @@ namespace {
     green,
     rainbow,
     vivid,
+    turquoise,
     pink,
+    palette1,
+    palette2,
     nordGreen,
   };
 
-  constexpr int nColors = 7; // must match number of colors in InfineatColorsColors
+  constexpr int nColors = 10; // must match number of colors in InfineatColorsColors
 
   constexpr int nLines = WatchFaceMeow::nLines;
 
@@ -95,6 +98,17 @@ namespace {
                                                          	LV_COLOR_MAKE(0xff, 0xec, 0x5d),
                                                          	LV_COLOR_MAKE(0xff, 0x93, 0xaf)};
 
+  constexpr std::array<lv_color_t, nLines> turquoiseColors = {LV_COLOR_MAKE(0x7f, 0xfc, 0xe9),  //green, small triangle on top
+                                                            LV_COLOR_MAKE(0x00, 0xfc, 0xb5),  //purple, smalltriangle in the bottom half part on the clock display side
+                                                            LV_COLOR_MAKE(0x00, 0xe2, 0xbc),  //red, the two small triangles above and below the battery
+                                                            LV_COLOR_MAKE(0x0d, 0x57, 0xff),  //blue, the small triangle at the bottom
+                                                            LV_COLOR_MAKE(0xff, 0xff, 0xff),
+                                                            LV_COLOR_MAKE(0xff, 0xff, 0xff),
+                                                            LV_COLOR_MAKE(0xff, 0xff, 0xff),
+                                                            LV_COLOR_MAKE(0x00, 0xc4, 0xe2),  //Yellow, large triangle on top left
+                                                            LV_COLOR_MAKE(0x18, 0x81, 0x83)}; //orange, large triangle on bottom left
+
+
   constexpr std::array<lv_color_t, nLines> pinkColors =     {LV_COLOR_MAKE(0xff, 0xe5, 0xec),
                                                              LV_COLOR_MAKE(0xff, 0xb3, 0xc6),
                                                              LV_COLOR_MAKE(0xfb, 0x6f, 0x92),
@@ -104,6 +118,27 @@ namespace {
                                                              LV_COLOR_MAKE(0xff, 0xff, 0xff),
                                                              LV_COLOR_MAKE(0xff, 0xc2, 0xd1),
                                                              LV_COLOR_MAKE(0xff, 0x8f, 0xab)};
+
+  constexpr std::array<lv_color_t, nLines> palette1Colors =     {LV_COLOR_MAKE(0xaf, 0xd7, 0x60),
+                                                             LV_COLOR_MAKE(0x04, 0xc2, 0xa2),
+                                                             LV_COLOR_MAKE(0x01, 0x32, 0x2a),
+                                                             LV_COLOR_MAKE(0x9c, 0x78, 0xe2),
+                                                             LV_COLOR_MAKE(0xff, 0xff, 0xff),
+                                                             LV_COLOR_MAKE(0xff, 0xff, 0xff),
+                                                             LV_COLOR_MAKE(0xff, 0xff, 0xff),
+                                                             LV_COLOR_MAKE(0x05, 0xf2, 0xcb),
+                                                             LV_COLOR_MAKE(0x35, 0x5b, 0x6e)};
+
+  constexpr std::array<lv_color_t, nLines> palette2Colors =     {LV_COLOR_MAKE(0xc4, 0xb5, 0xe3),
+                                                             LV_COLOR_MAKE(0x4d, 0x6d, 0x36),
+                                                             LV_COLOR_MAKE(0xe9, 0xa5, 0xd4),
+                                                             LV_COLOR_MAKE(0x77, 0x9c, 0xc5),
+                                                             LV_COLOR_MAKE(0xff, 0xff, 0xff),
+                                                             LV_COLOR_MAKE(0xff, 0xff, 0xff),
+                                                             LV_COLOR_MAKE(0xff, 0xff, 0xff),
+                                                             LV_COLOR_MAKE(0x75, 0xcc, 0x87),
+                                                             LV_COLOR_MAKE(0xf2, 0x05, 0x68)};
+
   constexpr std::array<lv_color_t, nLines> nordGreenColors = {LV_COLOR_MAKE(0xd5, 0xf0, 0xe9),
                                                               LV_COLOR_MAKE(0x23, 0x83, 0x73),
                                                               LV_COLOR_MAKE(0x1d, 0x41, 0x3f),
@@ -115,9 +150,12 @@ namespace {
                                                               LV_COLOR_MAKE(0x11, 0x70, 0x5a)};
 
   //define colors for texts and symbols
-  // gray is used for text symbols and time. I changed it to pink, because I can.
-  //static constexpr lv_color_t grayColor = LV_COLOR_MAKE(0x99, 0x99, 0x99);
-  static constexpr lv_color_t pinkColor = LV_COLOR_MAKE(0xfc, 0x42, 0xb5);
+  static constexpr lv_color_t grayColor = LV_COLOR_MAKE(0x99, 0x99, 0x99);
+  /*
+  static constexpr lv_color_t pinkColor = LV_COLOR_MAKE(0xff, 0xe5, 0xec);
+  static constexpr lv_color_t turquoiseColor = LV_COLOR_MAKE(0x0d, 0x57, 0xff);
+  */
+  static constexpr const lv_color_t textColor = grayColor;
  
   constexpr const std::array<lv_color_t, nLines>* returnColor(colors color) {
     if (color == colors::orange) {
@@ -135,11 +173,46 @@ namespace {
     if (color == colors::vivid) {
       return &rainbowVividColors;
     }
+    if (color == colors::turquoise) {
+      return &turquoiseColors;
+    }
     if (color == colors::pink) {
       return &pinkColors;
     }
+    if (color == colors::palette1) {
+      return &palette1Colors;
+    }
+    if (color == colors::palette2) {
+      return &palette2Colors;
+    }
     return &nordGreenColors;
   }
+  
+/*  constexpr const lv_color_t* returnTextColor(colors color) {
+    if (color == colors::orange) {
+      return &grayColor;
+    }
+    if (color == colors::blue) {
+      return &grayColor;
+    }
+    if (color == colors::green) {
+      return &grayColor;
+    }
+    if (color == colors::rainbow) {
+      return &pinkColor;
+    }
+    if (color == colors::vivid) {
+      return &grayColor;
+    }
+    if (color == colors::turquoise) {
+      return &turquoiseColor;
+    }
+    if (color == colors::pink) {
+      return &pinkColor;
+    }
+    return &grayColor;
+  }
+*/
 }
 
 WatchFaceMeow::WatchFaceMeow(Controllers::DateTime& dateTimeController,
@@ -195,6 +268,7 @@ WatchFaceMeow::WatchFaceMeow(Controllers::DateTime& dateTimeController,
     lv_obj_set_style_local_line_color(lines[i], LV_LINE_PART_MAIN, LV_STATE_DEFAULT, color);
     lv_line_set_points(lines[i], linePoints[i], 2);
   }
+//  const lv_color_t* (*colors)[7] = returnTextColor(static_cast<enum colors>(settingsController.GetInfineatColorIndex()));
 
   //Battery indicator
   logoCat = lv_img_create(lv_scr_act(), nullptr);
@@ -231,18 +305,18 @@ WatchFaceMeow::WatchFaceMeow(Controllers::DateTime& dateTimeController,
   labelHour = lv_label_create(lv_scr_act(), nullptr);
   lv_label_set_text_static(labelHour, "01");
   lv_obj_set_style_local_text_font(labelHour, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, font_bebas);
-  lv_obj_set_style_local_text_color(labelHour, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, pinkColor);
+  lv_obj_set_style_local_text_color(labelHour, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
   lv_obj_align(labelHour, timeContainer, LV_ALIGN_IN_TOP_MID, 0, 0);
 
   labelMinutes = lv_label_create(lv_scr_act(), nullptr);
   lv_obj_set_style_local_text_font(labelMinutes, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, font_bebas);
-  lv_obj_set_style_local_text_color(labelMinutes, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, pinkColor);
+  lv_obj_set_style_local_text_color(labelMinutes, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
   lv_label_set_text_static(labelMinutes, "00");
   lv_obj_align(labelMinutes, timeContainer, LV_ALIGN_IN_BOTTOM_MID, 0, 0);
 
   labelTimeAmPm = lv_label_create(lv_scr_act(), nullptr);
   lv_obj_set_style_local_text_font(labelTimeAmPm, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, font_teko);
-  lv_obj_set_style_local_text_color(labelTimeAmPm, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, pinkColor);
+  lv_obj_set_style_local_text_color(labelTimeAmPm, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
 
   lv_label_set_text_static(labelTimeAmPm, "");
   lv_obj_align(labelTimeAmPm, timeContainer, LV_ALIGN_OUT_RIGHT_TOP, 0, 15);
@@ -253,13 +327,13 @@ WatchFaceMeow::WatchFaceMeow(Controllers::DateTime& dateTimeController,
   lv_obj_align(dateContainer, lv_scr_act(), LV_ALIGN_IN_RIGHT_MID, 0, 5);
 
   labelDate = lv_label_create(lv_scr_act(), nullptr);
-  lv_obj_set_style_local_text_color(labelDate, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, pinkColor);
+  lv_obj_set_style_local_text_color(labelDate, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
   lv_obj_set_style_local_text_font(labelDate, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, font_teko);
   lv_obj_align(labelDate, dateContainer, LV_ALIGN_IN_TOP_MID, 0, 0);
   lv_label_set_text_static(labelDate, "Mon 01");
 
   bleIcon = lv_label_create(lv_scr_act(), nullptr);
-  lv_obj_set_style_local_text_color(bleIcon, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, pinkColor);
+  lv_obj_set_style_local_text_color(bleIcon, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
   lv_label_set_text_static(bleIcon, Symbols::bluetooth);
   lv_obj_align(bleIcon, dateContainer, LV_ALIGN_OUT_BOTTOM_MID, 0, 0);
 
@@ -271,7 +345,7 @@ WatchFaceMeow::WatchFaceMeow(Controllers::DateTime& dateTimeController,
   
   // text
   labelAlarm = lv_label_create(lv_scr_act(), nullptr);
-  lv_obj_set_style_local_text_color(labelAlarm, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, pinkColor);
+  lv_obj_set_style_local_text_color(labelAlarm, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
   lv_obj_set_style_local_text_font(labelAlarm, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, font_teko);
   //lv_obj_align(labelAlarm, dateContainer, LV_ALIGN_OUT_BOTTOM_MID, -10, 0);
   lv_obj_align(labelAlarm, lv_scr_act(), LV_ALIGN_IN_BOTTOM_RIGHT, -3, 0);
@@ -280,12 +354,12 @@ WatchFaceMeow::WatchFaceMeow(Controllers::DateTime& dateTimeController,
   labelTimeAmPmAlarm = lv_label_create(lv_scr_act(), nullptr);
   lv_obj_set_style_local_text_font(labelTimeAmPmAlarm, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, font_teko);
   lv_label_set_text_static(labelTimeAmPmAlarm, "");
-  lv_obj_set_style_local_text_color(labelTimeAmPmAlarm, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, pinkColor);
+  lv_obj_set_style_local_text_color(labelTimeAmPmAlarm, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
   lv_obj_align(labelTimeAmPmAlarm, labelAlarm, LV_ALIGN_OUT_TOP_RIGHT, 0, 0);
 
   // symbol
   alarmIcon = lv_label_create(lv_scr_act(), nullptr);
-  lv_obj_set_style_local_text_color(alarmIcon, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, pinkColor);
+  lv_obj_set_style_local_text_color(alarmIcon, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
   lv_label_set_text_static(alarmIcon, Symbols::zzz);
   lv_obj_align(alarmIcon, labelAlarm, LV_ALIGN_OUT_LEFT_MID, -3, 0);
 
@@ -299,7 +373,7 @@ WatchFaceMeow::WatchFaceMeow(Controllers::DateTime& dateTimeController,
   // text
   /*
   labelTimer = lv_label_create(lv_scr_act(), nullptr);
-  lv_obj_set_style_local_text_color(labelTimer, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, pinkColor);
+  lv_obj_set_style_local_text_color(labelTimer, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
   lv_obj_set_style_local_text_font(labelTimer, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, font_teko);
   //lv_obj_align(labelAlarm, dateContainer, LV_ALIGN_OUT_BOTTOM_MID, -10, 0);
   lv_obj_align(labelAlarm, lv_scr_act(), LV_ALIGN_IN_BOTTOM_RIGHT, -3, 0);
@@ -309,7 +383,7 @@ WatchFaceMeow::WatchFaceMeow(Controllers::DateTime& dateTimeController,
   // symbol
   /*
   timerIcon = lv_label_create(lv_scr_act(), nullptr);
-  lv_obj_set_style_local_text_color(timerIcon, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, pinkColor);
+  lv_obj_set_style_local_text_color(timerIcon, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
   lv_label_set_text_static(timerIcon, Symbols::hourGlass);
   lv_obj_align(timerIcon, labelTimer, LV_ALIGN_OUT_LEFT_MID, -3, 0);
 
@@ -321,13 +395,13 @@ WatchFaceMeow::WatchFaceMeow(Controllers::DateTime& dateTimeController,
   */
 
   stepValue = lv_label_create(lv_scr_act(), nullptr);
-  lv_obj_set_style_local_text_color(stepValue, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, pinkColor);
+  lv_obj_set_style_local_text_color(stepValue, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
   lv_obj_set_style_local_text_font(stepValue, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, font_teko);
   lv_obj_align(stepValue, lv_scr_act(), LV_ALIGN_IN_BOTTOM_RIGHT, 10, 0);
   lv_label_set_text_static(stepValue, "0");
 
   pawIcon = lv_label_create(lv_scr_act(), nullptr);
-  lv_obj_set_style_local_text_color(pawIcon, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, pinkColor);
+  lv_obj_set_style_local_text_color(pawIcon, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
   lv_label_set_text_static(pawIcon, Symbols::paw);
   lv_obj_align(pawIcon, stepValue, LV_ALIGN_OUT_LEFT_MID, -5, 0);
 
@@ -503,6 +577,8 @@ void WatchFaceMeow::UpdateSelected(lv_obj_t* object, lv_event_t event) {
       }
       lv_obj_set_style_local_line_color(lineBattery, LV_LINE_PART_MAIN, LV_STATE_DEFAULT, (*colors)[4]);
       lv_obj_set_style_local_bg_color(notificationIcon, LV_BTN_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
+      lv_obj_set_style_local_bg_color(labelHour, LV_BTN_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
+//      const (*colors)[7] = returnTextColor(static_cast<enum colors>(settingsController.GetInfineatColorIndex())); 
     }
   }
 }
