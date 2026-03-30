@@ -59,3 +59,5 @@ src/arm-none-eabi
 node_modules
 package.json
 package-lock.json
+
+testenv/
