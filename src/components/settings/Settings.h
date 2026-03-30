@@ -402,28 +402,30 @@ namespace Pinetime {
       }
 
       void EnterQuietHours() {
-        if (!inQuietHours) {
-          notificationStatusBeforeQuietHours = settings.notificationStatus;
-          inQuietHours = true;
+        if (!settings.inQuietHours) {
+          settings.notificationStatusBeforeQuietHours = settings.notificationStatus;
+          settings.inQuietHours = true;
+          settingsChanged = true;
           SetNotificationStatus(Notification::Sleep);
         }
       }
 
       void ExitQuietHours() {
-        if (inQuietHours) {
-          inQuietHours = false;
-          SetNotificationStatus(notificationStatusBeforeQuietHours);
+        if (settings.inQuietHours) {
+          settings.inQuietHours = false;
+          settingsChanged = true;
+          SetNotificationStatus(settings.notificationStatusBeforeQuietHours);
         }
       }
 
       bool IsInQuietHours() const {
-        return inQuietHours;
+        return settings.inQuietHours;
       }
 
     private:
       Pinetime::Controllers::FS& fs;
 
-      static constexpr uint32_t settingsVersion = 0x000b;
+      static constexpr uint32_t settingsVersion = 0x000c;
 
       struct SettingsData {
         uint32_t version = settingsVersion;
@@ -458,6 +460,9 @@ namespace Pinetime {
         bool quietHoursEnabled = false;
         uint8_t quietHoursStart = 21; // 9 PM
         uint8_t quietHoursEnd = 9;    // 9 AM
+
+        bool inQuietHours = false;
+        Notification notificationStatusBeforeQuietHours = Notification::On;
       };
 
       SettingsData settings;
