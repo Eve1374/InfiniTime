@@ -2,6 +2,10 @@
 # Python virtual environment for DFU images
 .venv/
 
+.gitignore
+compile.sh
+make_pine_mcu.sh
+
 # CMake
 cmake-build-*
 cmake-*/
