@@ -16,8 +16,8 @@ namespace {
 
   constexpr std::array<Option, 4> options = {{
     {Pinetime::Applications::Apps::None, "None"},
-    {Pinetime::Applications::Apps::Music, "Music"},
-    {Pinetime::Applications::Apps::HeartRate, "Heart Rate"},
+    {Pinetime::Applications::Apps::Timer, "Timer"},
+    {Pinetime::Applications::Apps::Alarm, "Alarm"},
     {Pinetime::Applications::Apps::StopWatch, "Stopwatch"},
   }};
 
