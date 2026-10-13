@@ -7,6 +7,7 @@
 #include <displayapp/Controllers.h>
 #include "displayapp/screens/Screen.h"
 #include "components/datetime/DateTimeController.h"
+#include "components/brightness/BrightnessController.h"
 //#include "displayapp/screens/Timer.h"
 #include "utility/DirtyValue.h"
 #include "displayapp/apps/Apps.h"
@@ -26,10 +27,12 @@ namespace Pinetime {
       class WatchFaceMeow : public Screen {
       public:
         static constexpr int nLines = 9;
-        WatchFaceMeow(Controllers::DateTime& dateTimeController,
+        WatchFaceMeow(DisplayApp* app,
+                          Controllers::DateTime& dateTimeController,
                           const Controllers::Battery& batteryController,
                           const Controllers::Ble& bleController,
                           Controllers::AlarmController& alarmController,
+                          Controllers::BrightnessController& brightnessController,
                           //Controllers::Timer& timerController,
                           Controllers::NotificationManager& notificationManager,
                           Controllers::Settings& settingsController,
@@ -40,6 +43,7 @@ namespace Pinetime {
 
         bool OnTouchEvent(TouchEvents event) override;
         bool OnButtonPushed() override;
+        void OnButtonEvent(lv_obj_t* object, lv_event_t event);
         void UpdateSelected(lv_obj_t* object, lv_event_t event);
         void CloseMenu();
 
@@ -48,12 +52,14 @@ namespace Pinetime {
         static bool IsAvailable(Pinetime::Controllers::FS& filesystem);
 
       private:
+        DisplayApp* app;
         uint32_t savedTick = 0;
         uint8_t chargingBatteryPercent = 101; // not a mistake ;)
 
         Utility::DirtyValue<uint8_t> batteryPercentRemaining {};
         Utility::DirtyValue<bool> isCharging {};
         Utility::DirtyValue<bool> bleState {};
+        Controllers::BrightnessController::Levels brightnessState {};
         Utility::DirtyValue<bool> bleRadioEnabled {};
         bool alarmState {};
         Utility::DirtyValue<std::chrono::time_point<std::chrono::system_clock, std::chrono::minutes>> currentDateTime {};
@@ -76,6 +82,7 @@ namespace Pinetime {
         lv_obj_t* dateContainer;
         lv_obj_t* labelDate;
         lv_obj_t* bleIcon;
+        lv_obj_t* brightnessIcon;
         lv_obj_t* labelAlarm;
         lv_obj_t* labelTimeAmPmAlarm;
         lv_obj_t* alarmIcon;
@@ -100,6 +107,7 @@ namespace Pinetime {
         const Controllers::Battery& batteryController;
         const Controllers::Ble& bleController;
         Controllers::AlarmController& alarmController;
+        Controllers::BrightnessController& brightnessController;
         //Controllers::Timer& timerController;
         Controllers::NotificationManager& notificationManager;
         Controllers::Settings& settingsController;
@@ -122,10 +130,12 @@ namespace Pinetime {
       static constexpr const char* name = "Meow face";
 
       static Screens::Screen* Create(AppControllers& controllers) {
-        return new Screens::WatchFaceMeow(controllers.dateTimeController,
+        return new Screens::WatchFaceMeow(controllers.displayApp,
+                                              controllers.dateTimeController,
                                               controllers.batteryController,
                                               controllers.bleController,
                                               controllers.alarmController,
+                                              controllers.brightnessController,
                                               //controllers.timer,
                                               controllers.notificationManager,
                                               controllers.settingsController,

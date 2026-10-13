@@ -32,6 +32,11 @@ namespace {
     screen->UpdateSelected(obj, event);
   }
 
+  void ButtonEventHandler(lv_obj_t* obj, lv_event_t event) {
+    auto* screen = static_cast<WatchFaceMeow*>(obj->user_data);
+    screen->OnButtonEvent(obj, event);
+  }
+
   enum class colors {
     orange,
     blue,
@@ -215,20 +220,24 @@ namespace {
 */
 }
 
-WatchFaceMeow::WatchFaceMeow(Controllers::DateTime& dateTimeController,
-                                     const Controllers::Battery& batteryController,
-                                     const Controllers::Ble& bleController,
-                                     Controllers::AlarmController& alarmController,
-                                     //Controllers::Timer& timerController,
-                                     Controllers::NotificationManager& notificationManager,
-                                     Controllers::Settings& settingsController,
-                                     Controllers::MotionController& motionController,
-                                     Controllers::FS& filesystem)
-  : currentDateTime {{}},
+WatchFaceMeow::WatchFaceMeow(DisplayApp* app,
+                                      Controllers::DateTime& dateTimeController,
+                                      const Controllers::Battery& batteryController,
+                                      const Controllers::Ble& bleController,
+                                      Controllers::AlarmController& alarmController,
+                                      Controllers::BrightnessController& brightnessController,
+                                      //Controllers::Timer& timerController,
+                                      Controllers::NotificationManager& notificationManager,
+                                      Controllers::Settings& settingsController,
+                                      Controllers::MotionController& motionController,
+                                      Controllers::FS& filesystem)
+  : app {app},
+    currentDateTime {{}},
     dateTimeController {dateTimeController},
     batteryController {batteryController},
     bleController {bleController},
     alarmController {alarmController},
+    brightnessController {brightnessController},
     //timerController {timerController},
     notificationManager {notificationManager},
     settingsController {settingsController},
@@ -336,6 +345,20 @@ WatchFaceMeow::WatchFaceMeow(Controllers::DateTime& dateTimeController,
   lv_obj_set_style_local_text_color(bleIcon, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
   lv_label_set_text_static(bleIcon, Symbols::bluetooth);
   lv_obj_align(bleIcon, dateContainer, LV_ALIGN_OUT_BOTTOM_MID, 0, 0);
+
+  brightnessIcon = lv_label_create(lv_scr_act(), nullptr);
+  brightnessIcon->user_data = this;
+  lv_obj_set_click(brightnessIcon, true);
+  lv_obj_set_ext_click_area(brightnessIcon, 25, 25, 25, 25);
+  lv_obj_set_event_cb(brightnessIcon, ButtonEventHandler);
+  lv_obj_set_style_local_text_color(brightnessIcon, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
+  lv_obj_set_size(brightnessIcon, 40, 40);
+ // lv_label_set_text_static(brightnessIcon, brightnessController.GetIcon());
+  lv_label_set_text_static(brightnessIcon, Symbols::zzz);
+  lv_obj_align(brightnessIcon, dateContainer, LV_ALIGN_OUT_TOP_MID, 0, 0);
+
+
+
 
 
   // Based on existing code, I understand that items on the screen (date, bluteooth status..)
@@ -578,6 +601,7 @@ void WatchFaceMeow::UpdateSelected(lv_obj_t* object, lv_event_t event) {
       lv_obj_set_style_local_line_color(lineBattery, LV_LINE_PART_MAIN, LV_STATE_DEFAULT, (*colors)[4]);
       lv_obj_set_style_local_bg_color(notificationIcon, LV_BTN_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
       lv_obj_set_style_local_bg_color(labelHour, LV_BTN_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
+       lv_obj_set_style_local_bg_color(brightnessIcon, LV_BTN_PART_MAIN, LV_STATE_DEFAULT, (*colors)[7]);
 //      const (*colors)[7] = returnTextColor(static_cast<enum colors>(settingsController.GetInfineatColorIndex())); 
     }
   }
@@ -585,6 +609,7 @@ void WatchFaceMeow::UpdateSelected(lv_obj_t* object, lv_event_t event) {
 
 void WatchFaceMeow::Refresh() {
   notificationState = notificationManager.AreNewNotificationsAvailable();
+
   if (notificationState.IsUpdated()) {
     lv_obj_set_hidden(notificationIcon, !notificationState.Get());
     lv_obj_align(notificationIcon, lv_scr_act(), LV_ALIGN_IN_TOP_RIGHT, 0, 0);
@@ -646,63 +671,25 @@ void WatchFaceMeow::Refresh() {
     lv_label_set_text_static(bleIcon, BleIcon::GetIcon(bleState.Get()));
     lv_obj_align(bleIcon, dateContainer, LV_ALIGN_OUT_BOTTOM_MID, 0, 3);
   }
-/* timer, marche pas
-  // Add alarm state and time
-  // AlarmState is an enum type in class AlarmController that is in namespace controllers
-  if (settingsController.GetInfineatShowAlarmStatus()) {
-    alarmState = alarmController.State()==Pinetime::Controllers::AlarmController::AlarmState::Set;
-    timerRunning = Pinetime::Controllers::Timer::timerController.IsRunning()
-    if(!timerRunning)
-      // sets the icon as bird or bed
-      const char* alarmSymbol = Symbols::zzz;
-      if(alarmState) {
-        alarmSymbol = Symbols::bird;
-      }
-      lv_label_set_text_static(alarmIcon, alarmSymbol);
-      //displays the time of the alarm or nothing if the alarm is not set
-      if (alarmState) {
-        uint8_t alarmHours = alarmController.Hours();
-        uint8_t alarmMinutes = alarmController.Minutes();
-        //handles the am pm format.
-        if (settingsController.GetClockType() == Controllers::Settings::ClockType::H12) {
-          char ampmChar[3] = "AM";
-          if (alarmHours == 0) {
-            alarmHours = 12;
-            } else if (alarmHours == 12) {
-              ampmChar[0]='P';
-            } else if (alarmHours > 12) {
-            alarmHours = alarmHours - 12;
-            ampmChar[0]='P';
-          }
-          lv_label_set_text(labelTimeAmPmAlarm, ampmChar);
-          lv_obj_set_style_local_text_font(labelTimeAmPmAlarm, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, font_teko);
-          lv_obj_align(labelTimeAmPmAlarm, labelAlarm, LV_ALIGN_OUT_TOP_RIGHT, 0, 0);
-        }
-  
-        lv_label_set_text_fmt(labelAlarm, "%02d:%02d", alarmHours, alarmMinutes);
-  
-        lv_obj_align(alarmIcon, labelAlarm, LV_ALIGN_OUT_LEFT_MID, -3, 0);
-        lv_obj_align(labelAlarm, dateContainer, LV_ALIGN_OUT_BOTTOM_MID, -10, 0);
-        lv_obj_align(labelAlarm, lv_scr_act(), LV_ALIGN_IN_BOTTOM_RIGHT, -3, 0);
-    else{ //timer is running, display timer instead of alarm
-        const char* timerSymbol = Symbols::hourGlass;
-        lv_label_set_text_static(timerIcon, timerSymbol);
-        auto secondsRemaining = std::chrono::duration_cast<std::chrono::seconds>(timer.GetTimeRemaining())/1000;
-        timerMinutes = secondsRemaining.count() / 60;
-        timerSeconds = secondsRemaining.count() % 60;
-        lv_label_set_text_fmt(labelTimer, "%02d:%02d", timerMinutes, timerSeconds); 
-   
-        lv_obj_align(timerIcon, labelTimer, LV_ALIGN_OUT_LEFT_MID, -3, 0);
-        lv_obj_align(labelTimer, dateContainer, LV_ALIGN_OUT_BOTTOM_MID, -10, 0);
-        lv_obj_align(labelTimer, lv_scr_act(), LV_ALIGN_IN_BOTTOM_RIGHT, -3, 0);
-      }
-    }
-    else {
-      lv_label_set_text_static(labelAlarm, Symbols::none);
-      lv_obj_align(alarmIcon, dateContainer, LV_ALIGN_OUT_BOTTOM_MID, 0, 0);
-      lv_obj_align(alarmIcon, lv_scr_act(), LV_ALIGN_IN_BOTTOM_RIGHT, -3, 0);
-    }
-  }*/
+
+  brightnessState = brightnessController.Level();
+
+  /*
+void DisplayApp::ApplyBrightness() {
+  auto brightness = settingsController.GetBrightness();
+  if (brightness != Controllers::BrightnessController::Levels::Low && brightness != Controllers::BrightnessController::Levels::Medium &&
+      brightness != Controllers::BrightnessController::Levels::High) {
+    brightness = Controllers::BrightnessController::Levels::High;
+  }
+  brightnessController.Set(brightness);
+}*/
+
+  //if (brightnessState.IsUpdated()) {
+    //bleState.Get : in displayapp/widgets/StatusIcons.cpp:  bleState = bleController.IsConnected();
+    //dynamic icons have their definitions in displayApp/screens/BleIcon.h / cpp
+    lv_label_set_text_static(brightnessIcon, brightnessController.GetIcon());
+    lv_obj_align(brightnessIcon, dateContainer, LV_ALIGN_OUT_TOP_MID, 0, 3);
+  //}
 
   if (settingsController.GetInfineatShowAlarmStatus()) {
     //alarmState = alarmController.State()==Pinetime::Controllers::AlarmController::AlarmState::Set;
@@ -784,6 +771,38 @@ void WatchFaceMeow::ToggleBatteryIndicatorColor(bool showSideCover) {
   }
 }
 
+
+void WatchFaceMeow::OnButtonEvent(lv_obj_t* object, lv_event_t event) {
+  if (event != LV_EVENT_CLICKED) {
+    return;
+  }
+  if (object == brightnessIcon) {
+    //auto brightness = settingsController.GetBrightness();
+    if (brightnessState == Controllers::BrightnessController::Levels::Low || brightnessState == Controllers::BrightnessController::Levels::Medium ) {
+      brightnessState = Controllers::BrightnessController::Levels::High;
+      settingsController.SetBrightness(brightnessState);
+    }
+    else if (brightnessState == Controllers::BrightnessController::Levels::High)
+    {
+      brightnessState = Controllers::BrightnessController::Levels::Low;
+      settingsController.SetBrightness(brightnessState);
+    }
+
+  brightnessController.Set(brightnessState);
+  }
+}
+
+  /*
+void DisplayApp::ApplyBrightness() {
+  auto brightness = settingsController.GetBrightness();
+  if (brightness != Controllers::BrightnessController::Levels::Low && brightness != Controllers::BrightnessController::Levels::Medium &&
+      brightness != Controllers::BrightnessController::Levels::High) {
+    brightness = Controllers::BrightnessController::Levels::High;
+  }
+  brightnessController.Set(brightness);
+}*/
+
+
 bool WatchFaceMeow::IsAvailable(Pinetime::Controllers::FS& filesystem) {
   lfs_file file = {};
 
@@ -804,3 +823,60 @@ bool WatchFaceMeow::IsAvailable(Pinetime::Controllers::FS& filesystem) {
   filesystem.FileClose(&file);
   return true;
 }
+/* timer, marche pas
+  // Add alarm state and time
+  // AlarmState is an enum type in class AlarmController that is in namespace controllers
+  if (settingsController.GetInfineatShowAlarmStatus()) {
+    alarmState = alarmController.State()==Pinetime::Controllers::AlarmController::AlarmState::Set;
+    timerRunning = Pinetime::Controllers::Timer::timerController.IsRunning()
+    if(!timerRunning)
+      // sets the icon as bird or bed
+      const char* alarmSymbol = Symbols::zzz;
+      if(alarmState) {
+        alarmSymbol = Symbols::bird;
+      }
+      lv_label_set_text_static(alarmIcon, alarmSymbol);
+      //displays the time of the alarm or nothing if the alarm is not set
+      if (alarmState) {
+        uint8_t alarmHours = alarmController.Hours();
+        uint8_t alarmMinutes = alarmController.Minutes();
+        //handles the am pm format.
+        if (settingsController.GetClockType() == Controllers::Settings::ClockType::H12) {
+          char ampmChar[3] = "AM";
+          if (alarmHours == 0) {
+            alarmHours = 12;
+            } else if (alarmHours == 12) {
+              ampmChar[0]='P';
+            } else if (alarmHours > 12) {
+            alarmHours = alarmHours - 12;
+            ampmChar[0]='P';
+          }
+          lv_label_set_text(labelTimeAmPmAlarm, ampmChar);
+          lv_obj_set_style_local_text_font(labelTimeAmPmAlarm, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, font_teko);
+          lv_obj_align(labelTimeAmPmAlarm, labelAlarm, LV_ALIGN_OUT_TOP_RIGHT, 0, 0);
+        }
+
+        lv_label_set_text_fmt(labelAlarm, "%02d:%02d", alarmHours, alarmMinutes);
+
+        lv_obj_align(alarmIcon, labelAlarm, LV_ALIGN_OUT_LEFT_MID, -3, 0);
+        lv_obj_align(labelAlarm, dateContainer, LV_ALIGN_OUT_BOTTOM_MID, -10, 0);
+        lv_obj_align(labelAlarm, lv_scr_act(), LV_ALIGN_IN_BOTTOM_RIGHT, -3, 0);
+    else{ //timer is running, display timer instead of alarm
+        const char* timerSymbol = Symbols::hourGlass;
+        lv_label_set_text_static(timerIcon, timerSymbol);
+        auto secondsRemaining = std::chrono::duration_cast<std::chrono::seconds>(timer.GetTimeRemaining())/1000;
+        timerMinutes = secondsRemaining.count() / 60;
+        timerSeconds = secondsRemaining.count() % 60;
+        lv_label_set_text_fmt(labelTimer, "%02d:%02d", timerMinutes, timerSeconds);
+
+        lv_obj_align(timerIcon, labelTimer, LV_ALIGN_OUT_LEFT_MID, -3, 0);
+        lv_obj_align(labelTimer, dateContainer, LV_ALIGN_OUT_BOTTOM_MID, -10, 0);
+        lv_obj_align(labelTimer, lv_scr_act(), LV_ALIGN_IN_BOTTOM_RIGHT, -3, 0);
+      }
+    }
+    else {
+      lv_label_set_text_static(labelAlarm, Symbols::none);
+      lv_obj_align(alarmIcon, dateContainer, LV_ALIGN_OUT_BOTTOM_MID, 0, 0);
+      lv_obj_align(alarmIcon, lv_scr_act(), LV_ALIGN_IN_BOTTOM_RIGHT, -3, 0);
+    }
+  }*/
