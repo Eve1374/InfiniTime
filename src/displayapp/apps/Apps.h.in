@@ -59,6 +59,7 @@ namespace Pinetime {
       Infineat,
       Meow,
       CasioStyleG7710,
+      Numerals,
       PrideFlag,
       Garden,
     };
