@@ -81,6 +81,7 @@ namespace Pinetime {
       }
 
       void SetRecurrence(uint8_t index, RecurType recurrence);
+      uint8_t CalculateNextAlarm() const;
 
     private:
       // Versions 255 is reserved for now, so the version field can be made
@@ -110,7 +111,6 @@ namespace Pinetime {
       void InitializeAlarmDefaults(uint8_t index);
       void LoadSettingsFromFile();
       void SaveSettingsToFile() const;
-      uint8_t CalculateNextAlarm() const;
     };
   }
 }

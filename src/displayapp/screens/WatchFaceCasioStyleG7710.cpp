@@ -331,13 +331,15 @@ void WatchFaceCasioStyleG7710::Refresh() {
     lv_obj_realign(stepValue);
     lv_obj_realign(stepIcon);
   }
-  alarmState = alarmController.IsEnabled();
+  uint8_t alarmIndex;
+  alarmIndex = alarmController.CalculateNextAlarm();
+  alarmState = alarmController.IsEnabled(alarmIndex);
   // sets the icon as bell or barred bell
   lv_label_set_text_static(alarmIcon, AlarmIcon::GetIcon(alarmState));
   //displays the time of the alarm or nothing if the alarm is not set
   if (alarmState) {
-  uint8_t alarmHours = alarmController.Hours();
-  uint8_t alarmMinutes = alarmController.Minutes();
+  uint8_t alarmHours = alarmController.Hours(alarmIndex);
+  uint8_t alarmMinutes = alarmController.Minutes(alarmIndex);
   //handles the am pm format.
   if (settingsController.GetClockType() == Controllers::Settings::ClockType::H12) {
   char ampmChar[3] = "AM";

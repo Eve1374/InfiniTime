@@ -690,10 +690,13 @@ void DisplayApp::ApplyBrightness() {
     lv_label_set_text_static(brightnessIcon, brightnessController.GetIcon());
     lv_obj_align(brightnessIcon, dateContainer, LV_ALIGN_OUT_TOP_MID, 0, 3);
   //}
-
+//ICI
   if (settingsController.GetInfineatShowAlarmStatus()) {
     //alarmState = alarmController.State()==Pinetime::Controllers::AlarmController::AlarmState::Set;
-    alarmState = alarmController.IsEnabled();
+    // Fonctions utiles AlarmController::CalculateNextAlarm( ;
+    uint8_t alarmIndex;
+    alarmIndex = alarmController.CalculateNextAlarm();
+    alarmState = alarmController.IsEnabled(alarmIndex);
     // sets the icon as bird or bed
     const char* alarmSymbol = Symbols::zzz;
     if(alarmState) {
@@ -702,8 +705,8 @@ void DisplayApp::ApplyBrightness() {
     lv_label_set_text_static(alarmIcon, alarmSymbol);
     //displays the time of the alarm or nothing if the alarm is not set
     if (alarmState) {
-      uint8_t alarmHours = alarmController.Hours();
-      uint8_t alarmMinutes = alarmController.Minutes();
+      uint8_t alarmHours = alarmController.Hours(alarmIndex);
+      uint8_t alarmMinutes = alarmController.Minutes(alarmIndex);
       //handles the am pm format.
       if (settingsController.GetClockType() == Controllers::Settings::ClockType::H12) {
         char ampmChar[3] = "AM";
