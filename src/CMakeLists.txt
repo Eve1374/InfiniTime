@@ -439,6 +439,7 @@ list(APPEND SOURCE_FILES
         displayapp/screens/WatchFaceNumerals.cpp
         displayapp/screens/WatchFacePrideFlag.cpp
         displayapp/screens/WatchFaceGarden.cpp
+        displayapp/screens/WatchFaceLegend.cpp
 
         ##
 

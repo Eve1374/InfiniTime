@@ -61,7 +61,11 @@ namespace Pinetime {
       CasioStyleG7710,
       Numerals,
       PrideFlag,
+<<<<<<< HEAD
       Garden,
+=======
+      Legend,
+>>>>>>> main
     };
 
     template <Apps>

@@ -47,7 +47,7 @@ bool StatusIcons::Update() {
     updated = true;
   }
 
-  alarmEnabled = alarmController.IsEnabled();
+  alarmEnabled = alarmController.AnyAlarmEnabled();
   if (alarmEnabled.IsUpdated()) {
     lv_obj_set_hidden(alarmIcon, !alarmEnabled.Get());
     updated = true;

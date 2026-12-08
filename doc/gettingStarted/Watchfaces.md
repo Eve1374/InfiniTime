@@ -1,6 +1,6 @@
 # Watchfaces
 
-InfiniTime has 6 apps on the `main` branch at the time of writing.
+InfiniTime has 9 watch faces on the `main` branch at the time of writing.
 
 ## List of apps
 - Digital
@@ -9,6 +9,9 @@ InfiniTime has 6 apps on the `main` branch at the time of writing.
 - Terminal
 - Infinineat
 - Casio G7710
+- Numerals
+- Pride Flag
+- Legend
 
 ### Digital
 ![Digital face](/doc/gettingStarted/Watchfaces/Digital.png)
@@ -34,3 +37,13 @@ InfiniTime has 6 apps on the `main` branch at the time of writing.
 ![Garden face](/doc/gettingStarted/Watchfaces/Garden.png)
     - Flowers "grow" throughout the day
     - Different flowers each day
+### Numerals
+![Numerals face](/doc/gettingStarted/Watchfaces/Numerals.png)
+
+### Pride Flag
+![Pride flag face](/doc/gettingStarted/Watchfaces/Pride.png)
+    - You can long-press on the display to change flags. (Gay, Lesbian, Bi, Trans, Non-binary, Aromantic, Asexual, AroAce, Pansexual)
+
+### Legend
+![Legend face](/doc/gettingStarted/Watchfaces/Legend.png)
+    - The amber dot in top-left corner is a notification indicator. The red or blue line indicates that notifications are muted.
